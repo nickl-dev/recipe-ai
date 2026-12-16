@@ -15,6 +15,7 @@
   "type": "commonjs",
   "dependencies": {
     "@recipe/shared": "*",
+    "@supabase/supabase-js": "^2.120.1",
     "bcrypt": "^6.0.0",
     "connect-pg-simple": "^10.0.0",
     "cors": "^2.8.6",

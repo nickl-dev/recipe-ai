@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Navigate } from "react-router-dom";
-import { Activity } from "lucide-react";
+import { Utensils } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { login, register, clearError } from "@/features/auth.slice";
 import { Button } from "@/components/ui/button";
@@ -21,22 +21,55 @@ import {
 
 function Background() {
   return (
-    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-primary/20 blur-3xl" />
-      <div className="absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-primary/15 blur-3xl" />
-      <div className="absolute left-1/2 top-1/3 h-72 w-72 -translate-x-1/2 rounded-full bg-accent/60 blur-3xl" />
-      <svg
-        viewBox="0 0 1200 200"
-        preserveAspectRatio="none"
-        className="absolute bottom-24 left-0 h-40 w-full text-primary/20"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M0 100H300l20-10 20 10h60l25-70 35 140 30-70h80l20-10 20 10h140l25-70 35 140 30-70h380" />
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-background"
+    >
+      <div className="absolute -left-32 -top-32 size-96 rounded-full bg-primary/15 blur-3xl" />
+      <div className="absolute -bottom-32 -right-32 size-96 rounded-full bg-accent blur-3xl" />
+
+      <svg className="absolute inset-0 h-full w-full text-primary/20">
+        <defs>
+          <pattern
+            id="food"
+            width="160"
+            height="160"
+            patternUnits="userSpaceOnUse"
+          >
+            <g
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              {/* tomato */}
+              <g transform="rotate(-15 40 44)">
+                <circle cx="40" cy="44" r="14" />
+                <path d="M40 30q-6-6-12-2M40 30q6-6 12-2M40 30v-6" />
+              </g>
+              {/* basil leaf */}
+              <g transform="rotate(20 120 38)">
+                <path d="M120 56C104 46 104 26 120 20C136 26 136 46 120 56ZM120 56V28" />
+              </g>
+              {/* mushroom */}
+              <g transform="rotate(10 40 124)">
+                <path d="M26 124a14 12 0 0 1 28 0ZM36 124v10h8v-10" />
+              </g>
+              {/* lemon slice */}
+              <g>
+                <circle cx="120" cy="120" r="14" />
+                <circle cx="120" cy="120" r="10" />
+                <path d="M120 110v20M111.3 115l17.4 10M111.3 125l17.4-10" />
+              </g>
+            </g>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#food)" />
       </svg>
+
+      {/* fade pattern behind the card */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,var(--background)_0%,transparent_65%)]" />
     </div>
   );
 }
@@ -71,15 +104,15 @@ export default function Auth() {
         <Card className="w-full max-w-sm bg-card/80 backdrop-blur">
           <CardHeader className="text-center">
             <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Activity size={20} />
+              <Utensils size={20} />
             </div>
             <CardTitle className="text-2xl">
               {isRegister ? "Create your account" : "Welcome back"}
             </CardTitle>
             <CardDescription>
               {isRegister
-                ? "Start tracking your progress today."
-                : "Log in to keep your streak going."}
+                ? "Save your favorite recipes and find them again anytime."
+                : "Log in to see your saved recipes."}
             </CardDescription>
           </CardHeader>
 

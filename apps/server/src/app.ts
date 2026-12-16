@@ -1,8 +1,9 @@
-import express from "express";
+import { sessionMiddleware } from "./config/session";
+import authRoutes from "./routes/auth";
 import cors from "cors";
+import express from "express";
 import healthRoutes from "./routes/health";
 import recipeRoutes from "./routes/recipes";
-import { sessionMiddleware } from "./config/session";
 
 const app = express();
 app.use(
@@ -17,6 +18,7 @@ app.use(express.json());
 app.set("trust proxy", true);
 app.use(sessionMiddleware);
 app.use("/api/health", healthRoutes);
+app.use("/api/auth", authRoutes);
 app.use("/api/recipes", recipeRoutes);
 
 export default app;

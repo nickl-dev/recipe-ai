@@ -22,10 +22,7 @@ export default function Navbar() {
           to="/dashboard"
           className="flex items-center gap-2 text-lg font-semibold tracking-tight"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Scale size={18} />
-          </span>
-          Weighty
+          Recipe AI
         </Link>
 
         <div className="flex">
