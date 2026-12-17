@@ -4,6 +4,7 @@ import cors from "cors";
 import express from "express";
 import healthRoutes from "./routes/health";
 import recipeRoutes from "./routes/recipes";
+import profileRoutes from "./routes/profile";
 
 const app = express();
 app.use(
@@ -20,5 +21,6 @@ app.use(sessionMiddleware);
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/recipes", recipeRoutes);
+app.use("/api/profile", profileRoutes);
 
 export default app;

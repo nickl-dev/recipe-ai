@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { ZodError } from "zod";
-import { generateRequestSchema } from "@recipe/shared";
+import { generateRequestSchema, recipeSchema } from "@recipe/shared";
 import { generateRecipe, GenerationError } from "../services/generate";
 import { getUserId } from "../lib/session";
 import { db } from "../db";
@@ -20,6 +20,27 @@ router.get("/", async (req, res) => {
     .where(eq(recipes.userId, userId));
 
   res.status(200).json(data.map((r) => toPublicRecipe(r)));
+});
+
+router.post("/", async (req, res) => {
+  const userId = getUserId(req);
+  console.log({ userId, body: req.body });
+  if (!userId) return res.status(401).json({ error: "Not authorized" });
+
+  const parsed = recipeSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid recipe" });
+
+  try {
+    const [recipe] = await db
+      .insert(recipes)
+      .values({ userId, title: parsed.data.title, data: parsed.data })
+      .returning();
+
+    res.status(200).json(toPublicRecipe(recipe));
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Server error occured" });
+  }
 });
 
 router.post("/generate", async (req, res) => {

@@ -22,7 +22,7 @@ async function request<T>(
   return data;
 }
 
-export const api = {
+export const authApi = {
   me: () => request<User>("GET", "me"),
   login: (email: string, password: string) =>
     request<User>("POST", "login", { email, password }),

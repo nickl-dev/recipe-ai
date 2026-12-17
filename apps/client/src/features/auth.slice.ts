@@ -3,7 +3,8 @@ import {
   createSlice,
   type PayloadAction
 } from "@reduxjs/toolkit";
-import { api, type User } from "../lib/api";
+import { authApi, type User } from "../lib/api-auth";
+import { CURRENT_KEY } from "./recipes.slice";
 
 interface Credentials {
   email: string;
@@ -24,14 +25,14 @@ const initialState: AuthState = {
   error: ""
 };
 
-export const fetchMe = createAsyncThunk("auth/me", () => api.me());
+export const fetchMe = createAsyncThunk("auth/me", () => authApi.me());
 export const login = createAsyncThunk("auth/login", (c: Credentials) =>
-  api.login(c.email, c.password)
+  authApi.login(c.email, c.password)
 );
 export const register = createAsyncThunk("auth/register", (c: Credentials) =>
-  api.register(c.email, c.password)
+  authApi.register(c.email, c.password)
 );
-export const logout = createAsyncThunk("auth/logout", () => api.logout());
+export const logout = createAsyncThunk("auth/logout", () => authApi.logout());
 
 const slice = createSlice({
   name: "auth",
@@ -70,6 +71,8 @@ const slice = createSlice({
     builders.addCase(logout.pending, (state) => {
       state.ready = false;
       state.user = null;
+      // Clear most recently generated recipe
+      localStorage.removeItem(CURRENT_KEY);
     });
     builders.addCase(logout.fulfilled, (state) => {
       state.ready = true;

@@ -1,3 +1,8 @@
+import { SavedRecipe } from "@recipe/shared";
+import { recipes } from "../db/schema";
+
+type RecipeRow = typeof recipes.$inferSelect;
+
 interface UserRecord {
   id: string;
   email: string;
@@ -7,26 +12,11 @@ interface UserRecord {
   createdAt: Date;
 }
 
-interface RecipeRecord {
-  id: string;
-  userId: string;
-  title: string;
-  data: unknown;
-  createdAt: Date | string;
-}
-
 interface PublicUser {
   id: string;
   email: string;
   name: string | null;
   avatar_url: string | null;
-  created_at: Date | string;
-}
-
-interface PublicRecipe {
-  id: string;
-  title: string;
-  data: unknown;
   created_at: Date | string;
 }
 
@@ -40,11 +30,11 @@ export function toPublicUser(user: UserRecord): PublicUser {
   };
 }
 
-export function toPublicRecipe(recipe: RecipeRecord): PublicRecipe {
+export function toPublicRecipe(row: RecipeRow): SavedRecipe {
   return {
-    id: recipe.id,
-    title: recipe.title,
-    data: recipe.data,
-    created_at: recipe.createdAt
+    id: row.id,
+    title: row.title,
+    data: row.data,
+    createdAt: row.createdAt.toISOString()
   };
 }

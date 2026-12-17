@@ -1,8 +1,10 @@
 import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import auth from "@/features/auth.slice";
 import theme from "@/features/theme.slice";
+import recipe from "@/features/recipes.slice";
+import { CURRENT_KEY } from "@/features/recipes.slice";
 
-const rootReducer = combineReducers({ auth, theme });
+const rootReducer = combineReducers({ auth, theme, recipe });
 
 export const setupStore = (
   preloadedState?: Partial<ReturnType<typeof rootReducer>>
@@ -14,8 +16,16 @@ export const setupStore = (
     document.documentElement.classList.toggle("dark", mode === "dark");
     localStorage.setItem("theme", mode);
   };
-  applyTheme();
-  store.subscribe(applyTheme);
+  store.subscribe(() => {
+    applyTheme();
+    const { current, currentSaved } = store.getState().recipe;
+    try {
+      localStorage.setItem(
+        CURRENT_KEY,
+        JSON.stringify({ current, currentSaved })
+      );
+    } catch {}
+  });
 
   return store;
 };
