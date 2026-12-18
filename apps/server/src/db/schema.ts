@@ -4,7 +4,8 @@ import {
   text,
   jsonb,
   timestamp,
-  index
+  index,
+  uniqueIndex
 } from "drizzle-orm/pg-core";
 import type { Recipe } from "@recipe/shared";
 
@@ -18,11 +19,15 @@ export const recipes = recipeAIApp
       userId: uuid("user_id"), // null until auth; add FK to auth.users later
       title: text("title").notNull(),
       data: jsonb("data").$type<Recipe>().notNull(),
+      contentHash: text("content_hash"),
       createdAt: timestamp("created_at", { withTimezone: true })
         .notNull()
         .defaultNow()
     },
-    (t) => [index("recipes_user_created_idx").on(t.userId, t.createdAt.desc())]
+    (t) => [
+      index("recipes_user_created_idx").on(t.userId, t.createdAt.desc()),
+      uniqueIndex("recipes_user_hash_idx").on(t.userId, t.contentHash)
+    ]
   )
   .enableRLS();
 
