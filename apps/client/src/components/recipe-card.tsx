@@ -6,20 +6,14 @@ import {
   CardHeader,
   CardTitle
 } from "@/components/ui/card";
-import { Spinner } from "./ui/spinner";
-import { Button } from "./ui/button";
-import { saveRecipe } from "@/features/recipes.slice";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import type { ReactNode } from "react";
 
-type Props = { recipe: Recipe; actions?: ReactNode };
+type Props = {
+  recipe: Recipe;
+  actions?: ReactNode;
+};
 
 export function RecipeCard({ recipe, actions }: Props) {
-  const dispatch = useAppDispatch();
-  const { saving, current, currentSaved } = useAppSelector(
-    (state) => state.recipes
-  );
-
   return (
     <Card>
       <CardHeader>

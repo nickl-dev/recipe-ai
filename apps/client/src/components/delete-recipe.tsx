@@ -19,8 +19,8 @@ export function DeleteRecipe({ title, onConfirm }: Props) {
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="destructive">Delete</Button>
+      <AlertDialogTrigger render={<Button variant="destructive" />}>
+        Delete
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>

@@ -18,11 +18,11 @@ export const setupStore = (
   };
   store.subscribe(() => {
     applyTheme();
-    const { current, currentSaved } = store.getState().recipes;
+    const { current, currentSavedId } = store.getState().recipes;
     try {
       localStorage.setItem(
         CURRENT_KEY,
-        JSON.stringify({ current, currentSaved })
+        JSON.stringify({ current, currentSavedId })
       );
     } catch {}
   });

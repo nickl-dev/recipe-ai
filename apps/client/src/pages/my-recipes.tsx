@@ -15,10 +15,6 @@ export default function MyRecipes() {
     dispatch(fetchSaved());
   }, [dispatch]);
 
-  const onDelete = (id: string) => {
-    if (window.confirm("Delete this recipe?")) dispatch(deleteRecipe(id));
-  };
-
   return (
     <div className="mx-auto max-w-xl space-y-6 p-6">
       <h1 className="text-2xl font-semibold">My recipes</h1>
@@ -33,7 +29,7 @@ export default function MyRecipes() {
       ) : saved.length === 0 && !savedError ? (
         <div className="space-y-3 rounded-xl border border-dashed p-8 text-center">
           <p className="text-muted-foreground">Nothing saved yet.</p>
-          <Button asChild>
+          <Button>
             <Link to="/dashboard">Generate a recipe</Link>
           </Button>
         </div>

@@ -13,19 +13,23 @@ import {
 
 export const CURRENT_KEY = "recipe-ai:current";
 
-function loadCurrent(): Pick<State, "current" | "currentSaved"> {
+function loadCurrent(): Pick<State, "current" | "currentSavedId"> {
   try {
     const raw = JSON.parse(localStorage.getItem(CURRENT_KEY) ?? "null");
     const parsed = recipeSchema.safeParse(raw?.current);
     if (parsed.success)
-      return { current: parsed.data, currentSaved: !!raw.currentSaved };
+      return {
+        current: parsed.data,
+        currentSavedId:
+          typeof raw.currentSavedId === "string" ? raw.currentSavedId : null
+      };
   } catch {}
-  return { current: null, currentSaved: false };
+  return { current: null, currentSavedId: null };
 }
 
 type State = {
   current: Recipe | null;
-  currentSaved: boolean;
+  currentSavedId: string | null;
   generating: boolean;
   generateError: string | null;
   saved: SavedRecipe[];
@@ -38,7 +42,7 @@ type State = {
 
 const emptyState: State = {
   current: null,
-  currentSaved: false,
+  currentSavedId: null,
   generating: false,
   generateError: null,
   saved: [],
@@ -95,7 +99,7 @@ const recipesSlice = createSlice({
     builder.addCase(generateRecipe.pending, (state) => {
       state.generating = true;
       state.generateError = null;
-      state.currentSaved = false;
+      state.currentSavedId = null;
     });
     builder.addCase(generateRecipe.fulfilled, (state, action) => {
       state.generating = false;
@@ -124,7 +128,7 @@ const recipesSlice = createSlice({
     builder.addCase(saveRecipe.fulfilled, (state, action) => {
       console.log({ function: "saveRecipe.fulfilled", action });
       state.saving = false;
-      state.currentSaved = true;
+      state.currentSavedId = action.payload.id;
       state.saved = [
         action.payload,
         ...state.saved.filter(({ id }) => id !== action.payload.id)
@@ -143,6 +147,8 @@ const recipesSlice = createSlice({
       (state, action: PayloadAction<string>) => {
         state.deleting = false;
         state.saved = state.saved.filter(({ id }) => id !== action.payload);
+        if (state.currentSavedId === action.payload)
+          state.currentSavedId = null;
       }
     );
     builder.addCase(deleteRecipe.rejected, (state, action) => {

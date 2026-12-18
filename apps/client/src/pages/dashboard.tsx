@@ -4,13 +4,21 @@ import { RecipeCard } from "@/components/recipe-card";
 import { saveRecipe } from "@/features/recipes.slice";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { cn } from "cn";
 
 export default function Dashboard() {
-  const { current, saving, currentSaved } = useAppSelector((s) => s.recipes);
+  const { current, saving, currentSavedId } = useAppSelector((s) => s.recipes);
   const dispatch = useAppDispatch();
+  const currentSaved = currentSavedId !== null;
 
   return (
-    <div className="mx-auto max-w-xl space-y-6 p-6">
+    // <div className="mx-auto max-w-xl space-y-6 p-6">
+    <div
+      className={cn(
+        "mx-auto flex min-h-[calc(100vh-9rem)] max-w-xl flex-col space-y-6 p-6",
+        !current && "justify-center"
+      )}
+    >
       <h1 className="text-2xl font-semibold">What's in your kitchen?</h1>
       <RecipeForm />
       {current && (

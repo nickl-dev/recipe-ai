@@ -6,9 +6,16 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export default function SavedRecipesSkeleton() {
+export default function MyRecipesSkeleton() {
   return (
-    <div className="space-y-6" aria-busy="true" aria-label="Loading recipes">
+    <div
+      className="mx-auto max-w-xl space-y-6 p-6"
+      aria-busy="true"
+      aria-label="Loading recipes"
+    >
+      <div className="space-y-2">
+        <Skeleton className="h-7 w-40" />
+      </div>
       {[...Array(3)].map((_, i) => (
         <Card key={i}>
           <CardHeader className="space-y-2">
