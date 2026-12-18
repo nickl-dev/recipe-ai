@@ -20,8 +20,6 @@ export const recipeApi = {
   fetchSaved: () => request<SavedRecipe[]>("GET", ""),
   generateRecipe: (req: GenerateRequest) =>
     request<Recipe>("POST", "/generate", req),
-  saveRecipe: (recipe: Recipe) => {
-    request<SavedRecipe>("POST", "", recipe);
-  },
+  saveRecipe: (recipe: Recipe) => request<SavedRecipe>("POST", "", recipe),
   deleteRecipe: (id: string) => request<string>("DELETE", "", { id })
 };

@@ -1,11 +1,12 @@
-import { Link } from "react-router-dom";
-import { LogOut } from "lucide-react";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { logout } from "@/features/auth.slice";
-import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { Link, NavLink } from "react-router-dom";
+import { logout } from "@/features/auth.slice";
+import { LogOut } from "lucide-react";
 import { ModeToggle } from "./mode-toggle";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
 export default function Navbar() {
   const { user, ready } = useAppSelector((state) => state.auth);
@@ -20,10 +21,26 @@ export default function Navbar() {
       <nav className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
         <Link
           to="/dashboard"
-          className="flex items-center gap-2 text-lg font-semibold tracking-tight"
+          className="font-brand flex items-center gap-2 text-lg font-semibold tracking-tight"
         >
           Recipe AI
         </Link>
+
+        {user && (
+          <NavLink
+            to="/recipes"
+            className={({ isActive }) =>
+              cn(
+                "rounded-md px-3 py-1.5 text-sm transition-colors hover:bg-muted",
+                isActive
+                  ? "bg-accent font-medium text-accent-foreground"
+                  : "text-muted-foreground"
+              )
+            }
+          >
+            My recipes
+          </NavLink>
+        )}
 
         <div className="flex">
           {!ready && (

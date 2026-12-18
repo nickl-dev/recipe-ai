@@ -7,7 +7,9 @@ import { generateRecipe } from "@/features/recipes.slice";
 import { Spinner } from "./ui/spinner";
 
 export function RecipeForm() {
-  const { generating, generateError } = useAppSelector((state) => state.recipe);
+  const { generating, generateError } = useAppSelector(
+    (state) => state.recipes
+  );
   const dispatch = useAppDispatch();
 
   const [chips, setChips] = useState<string[]>([]);

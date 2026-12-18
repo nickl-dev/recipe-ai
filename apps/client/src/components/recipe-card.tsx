@@ -10,13 +10,14 @@ import { Spinner } from "./ui/spinner";
 import { Button } from "./ui/button";
 import { saveRecipe } from "@/features/recipes.slice";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import type { ReactNode } from "react";
 
-type Props = { recipe: Recipe };
+type Props = { recipe: Recipe; actions?: ReactNode };
 
-export function RecipeCard({ recipe }: Props) {
+export function RecipeCard({ recipe, actions }: Props) {
   const dispatch = useAppDispatch();
   const { saving, current, currentSaved } = useAppSelector(
-    (state) => state.recipe
+    (state) => state.recipes
   );
 
   return (
@@ -47,14 +48,7 @@ export function RecipeCard({ recipe }: Props) {
           </ol>
         </section>
       </CardContent>
-      <CardFooter className="gap-2">
-        <Button
-          onClick={() => dispatch(saveRecipe(current))}
-          disabled={saving || currentSaved}
-        >
-          {currentSaved ? "Saved ✓" : saving ? <Spinner /> : "Save recipe"}
-        </Button>
-      </CardFooter>
+      <CardFooter className="gap-2">{actions}</CardFooter>
     </Card>
   );
 }

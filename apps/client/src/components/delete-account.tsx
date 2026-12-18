@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAppDispatch } from "@/store/hooks";
 import { logout } from "@/features/auth.slice";
+import { resetRecipes } from "@/features/recipes.slice";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -40,6 +41,7 @@ export default function DeleteAccount() {
       if (!res.ok) return setError("Couldn't delete your account");
 
       dispatch(logout());
+      dispatch(resetRecipes());
     } catch (error) {
       setError(error instanceof Error ? error.message : "Something went wrong");
       setDeleting(false);

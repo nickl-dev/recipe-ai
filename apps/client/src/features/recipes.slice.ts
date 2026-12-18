@@ -36,6 +36,19 @@ type State = {
   deleteError: string | null;
 };
 
+const emptyState: State = {
+  current: null,
+  currentSaved: false,
+  generating: false,
+  generateError: null,
+  saved: [],
+  savedLoading: false,
+  savedError: null,
+  saving: false,
+  deleting: false,
+  deleteError: null
+};
+
 const initialState: State = {
   ...loadCurrent(),
   generating: false,
@@ -75,7 +88,8 @@ const recipesSlice = createSlice({
   reducers: {
     clearError: (state) => {
       state.generateError = "";
-    }
+    },
+    resetRecipes: () => emptyState
   },
   extraReducers: (builder) => {
     builder.addCase(generateRecipe.pending, (state) => {
@@ -110,8 +124,11 @@ const recipesSlice = createSlice({
     builder.addCase(saveRecipe.fulfilled, (state, action) => {
       console.log({ function: "saveRecipe.fulfilled", action });
       state.saving = false;
-      // state.currentSaved = true;
-      state.saved.unshift(action.payload);
+      state.currentSaved = true;
+      state.saved = [
+        action.payload,
+        ...state.saved.filter(({ id }) => id !== action.payload.id)
+      ];
     });
     builder.addCase(saveRecipe.rejected, (state, action) => {
       state.saving = false;
@@ -135,5 +152,5 @@ const recipesSlice = createSlice({
   }
 });
 
-export const { clearError } = recipesSlice.actions;
+export const { clearError, resetRecipes } = recipesSlice.actions;
 export default recipesSlice.reducer;

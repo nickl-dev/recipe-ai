@@ -6,6 +6,7 @@ import Auth from "./pages/auth";
 import Dashboard from "./pages/dashboard";
 import Navbar from "./components/navbar";
 import Profile from "./pages/profile";
+import MyRecipes from "./pages/my-recipes";
 import ProtectedRoute from "./components/protected-route";
 
 function App() {
@@ -24,6 +25,7 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/recipes" element={<MyRecipes />} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>

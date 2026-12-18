@@ -3,6 +3,7 @@ import { useAppSelector } from "@/store/hooks";
 import { useLocation } from "react-router-dom";
 import ProfileSkeleton from "./profile-skeleton";
 import DashboardSkeleton from "./dashboard-skeleton";
+import MyRecipesSkeleton from "./my-recipes-skeleton";
 
 export default function ProtectedRoute() {
   const { user, ready } = useAppSelector((state) => state.auth);
@@ -12,6 +13,8 @@ export default function ProtectedRoute() {
     switch (pathname) {
       case "/profile":
         return <ProfileSkeleton />;
+      case "/recipes":
+        return <MyRecipesSkeleton />;
       default:
         return <DashboardSkeleton />;
     }

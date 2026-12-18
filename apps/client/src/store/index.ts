@@ -1,10 +1,10 @@
 import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import auth from "@/features/auth.slice";
 import theme from "@/features/theme.slice";
-import recipe from "@/features/recipes.slice";
+import recipes from "@/features/recipes.slice";
 import { CURRENT_KEY } from "@/features/recipes.slice";
 
-const rootReducer = combineReducers({ auth, theme, recipe });
+const rootReducer = combineReducers({ auth, theme, recipes });
 
 export const setupStore = (
   preloadedState?: Partial<ReturnType<typeof rootReducer>>
@@ -18,7 +18,7 @@ export const setupStore = (
   };
   store.subscribe(() => {
     applyTheme();
-    const { current, currentSaved } = store.getState().recipe;
+    const { current, currentSaved } = store.getState().recipes;
     try {
       localStorage.setItem(
         CURRENT_KEY,
