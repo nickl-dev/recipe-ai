@@ -41,6 +41,7 @@ router.post("/", async (req, res) => {
     .update(JSON.stringify(parsed.data))
     .digest("hex");
 
+  console.log({ userId, body: req.body, parsed, contentHash });
   try {
     const [inserted] = await db
       .insert(recipes)
