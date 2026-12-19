@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://weight-tracker-eight-hazel.vercel.app/api/:path*"
+      "destination": "https://recipe-ai-delta-ecru.vercel.app/api/:path*"
     },
     {
       "source": "/(.*)",
