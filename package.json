@@ -5,14 +5,15 @@
   "main": "index.js",
   "scripts": {
     "dev": "concurrently \"npm run dev:client\" \"npm run dev:server\"",
-    "dev:client": "npm run dev --workspace=client",
-    "dev:server": "npm run dev --workspace=server",
+    "dev:client": "npm run build:shared && npm run dev --workspace=client",
+    "dev:server": "npm run build:shared && npm run dev --workspace=server",
     "test": "concurrently \"npm run test:client\" \"npm run test:server\"",
     "test:client": "npm run test --workspace=client",
     "test:server": "npm run test --workspace=server",
     "build:client": "npm run build --workspace=client",
     "build:server": "npm run build --workspace=server",
-    "build": "concurrently \"npm run build:client\" \"npm run build:server\""
+    "build": "concurrently \"npm run build:shared\" \"npm run build:client\" \"npm run build:server\"",
+    "build:shared": "npm run build --workspace=@recipe/shared"
   },
   "keywords": [],
   "workspaces": [
@@ -22,6 +23,7 @@
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
-    "concurrently": "^10.1.0"
+    "concurrently": "^10.1.0",
+    "typescript": "~5.9"
   }
 }
