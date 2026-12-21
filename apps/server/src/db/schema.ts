@@ -16,7 +16,9 @@ export const recipes = recipeAIApp
     "recipes",
     {
       id: uuid("id").primaryKey().defaultRandom(),
-      userId: uuid("user_id"), // null until auth; add FK to auth.users later
+      userId: uuid("user_id")
+        .notNull()
+        .references(() => users.id, { onDelete: "cascade" }),
       title: text("title").notNull(),
       data: jsonb("data").$type<Recipe>().notNull(),
       contentHash: text("content_hash"),
