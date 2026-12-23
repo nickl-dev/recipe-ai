@@ -24,7 +24,7 @@ jobs:
         run: npm ci && npm ci -w client && npm ci -w server && npm ci -w @recipe/shared
 
       - name: Run linter or typecheck
-        run: npm run build
+        run: npm run build:shared -w && npm run build:client && npm run build:server
 
       - name: Run tests
         run: npm test
