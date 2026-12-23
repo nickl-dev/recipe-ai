@@ -21,13 +21,13 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
-        run: npm ci && npm ci -w client && npm ci -w server && npm ci -w @recipe/shared
+        run: npm ci && npm ci -w @recipe/shared && npm ci -w client && npm ci -w server
 
       - name: Run linter or typecheck
-        run: npm run build:shared -w && npm run build:client && npm run build:server
+        run: npm run build:shared && npm run build:client && npm run build:server
 
       - name: Run tests
-        run: npm test
+        run: npm run test:client && npm run test:server
 
       - name: Print random recipe
         if: success()
