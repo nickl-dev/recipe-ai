@@ -31,7 +31,6 @@ router.get("/", async (req, res) => {
 
 router.post("/", async (req, res) => {
   const userId = getUserId(req);
-  console.log({ userId, body: req.body });
   if (!userId) return res.status(401).json({ error: "Not authorized" });
 
   const parsed = recipeSchema.safeParse(req.body);
@@ -41,7 +40,6 @@ router.post("/", async (req, res) => {
     .update(JSON.stringify(parsed.data))
     .digest("hex");
 
-  console.log({ userId, body: req.body, parsed, contentHash });
   try {
     const [inserted] = await db
       .insert(recipes)
