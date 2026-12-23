@@ -1,5 +1,5 @@
 import { SavedRecipe } from "@recipe/shared";
-import { recipes } from "../db/schema";
+import { recipes } from "../db/schema.js";
 
 type RecipeRow = typeof recipes.$inferSelect;
 

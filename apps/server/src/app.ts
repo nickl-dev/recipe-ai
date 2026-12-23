@@ -1,10 +1,10 @@
-import { sessionMiddleware } from "./config/session";
-import authRoutes from "./routes/auth";
+import { sessionMiddleware } from "./config/session.js";
+import authRoutes from "./routes/auth.js";
 import cors from "cors";
 import express from "express";
-import healthRoutes from "./routes/health";
-import recipeRoutes from "./routes/recipes";
-import profileRoutes from "./routes/profile";
+import healthRoutes from "./routes/health.js";
+import profileRoutes from "./routes/profile.js";
+import recipeRoutes from "./routes/recipes.js";
 
 const app = express();
 app.use(

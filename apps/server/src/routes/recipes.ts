@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
-import { db } from "../db";
+import { db } from "../db/index.js";
 import { eq, and, desc } from "drizzle-orm";
-import { generateRecipe, GenerationError } from "../services/generate";
+import { generateRecipe, GenerationError } from "../services/generate.js";
 import { generateRequestSchema, recipeSchema } from "@recipe/shared";
-import { getUserId } from "../lib/session";
-import { recipes, users } from "../db/schema";
+import { getUserId } from "../lib/session.js";
+import { recipes, users } from "../db/schema.js";
 import { Router } from "express";
-import { toPublicRecipe } from "../utils/public";
+import { toPublicRecipe } from "../utils/public.js";
 import { ZodError } from "zod";
 import z from "zod";
 
@@ -60,7 +60,9 @@ router.post("/", async (req, res) => {
     const [existing] = await db
       .select()
       .from(recipes)
-      .where(and(eq(users.id, userId), eq(recipes.contentHash, contentHash)));
+      .where(
+        and(eq(recipes.userId, userId), eq(recipes.contentHash, contentHash))
+      );
 
     res.status(200).json(toPublicRecipe(existing));
   } catch (error) {

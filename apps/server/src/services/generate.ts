@@ -4,7 +4,7 @@ import {
   type GenerateRequest,
   type Recipe
 } from "@recipe/shared";
-import { groq, MODEL } from "../lib/groq";
+import { groq, MODEL } from "../lib/groq.js";
 
 const jsonSchema = JSON.stringify(
   zodToJsonSchema(recipeSchema, { $refStrategy: "none" })

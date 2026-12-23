@@ -1,9 +1,9 @@
-import { db } from "../db";
+import { db } from "../db/index.js";
 import { eq } from "drizzle-orm";
 import { Router } from "express";
-import { supabase } from "../lib/supabase";
-import { users } from "../db/schema";
-import { getUserId } from "../lib/session";
+import { supabase } from "../lib/supabase.js";
+import { users } from "../db/schema.js";
+import { getUserId } from "../lib/session.js";
 import multer from "multer";
 
 const router = Router();

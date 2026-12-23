@@ -1,8 +1,32 @@
-import { db } from "../src/db";
+import { db } from "../src/db/index";
 import { recipes } from "../src/db/schema";
-import { test, expect, vi, describe } from "vitest";
+import { test, expect, vi, describe, beforeEach, afterEach } from "vitest";
 import app from "../src/app";
 import request from "supertest";
+import { generateRecipe, GenerationError } from "../src/services/generate";
+
+vi.mock("../src/services/generate", async (orig) => ({
+  ...(await orig<typeof import("../src/services/generate")>()),
+  generateRecipe: vi.fn()
+}));
+
+const recipe = {
+  title: "Protein-Packed Egg Yogurt Breakfast",
+  servings: 1,
+  cookTimeMinutes: 5,
+  ingredients: [
+    { name: "Boiled eggs", amount: "2" },
+    { name: "Greek yogurt", amount: "150g" }
+  ],
+  steps: ["Chop the eggs.", "Fold them into the yogurt and serve."]
+};
+
+const row = (userId: string, contentHash: string) => ({
+  userId,
+  title: recipe.title,
+  data: recipe,
+  contentHash
+});
 
 vi.mock("../src/db/index.js", async () => {
   const { PGlite } = await import("@electric-sql/pglite");
@@ -43,12 +67,68 @@ async function createUser() {
 }
 
 describe("health", () => {
-  test("returns 200", async () => {
-    await request(app).get("/api/health").expect(200);
+  const silence = () => vi.spyOn(console, "error").mockImplementation(() => {});
+
+  test("GET / returns ok when the db responds", async () => {
+    const res = await request(app).get("/api/health").expect(200);
+    expect(res.body).toEqual({ status: "ok", database: "connected" });
+  });
+
+  test("GET / returns 500 when the db is down", async () => {
+    const log = silence();
+    vi.spyOn(db, "execute").mockRejectedValueOnce(new Error("down"));
+
+    const res = await request(app).get("/api/health").expect(500);
+    expect(res.body).toEqual({ status: "error", database: "unavailable" });
+    log.mockRestore();
+  });
+
+  describe("keep-alive", () => {
+    beforeEach(() => {
+      vi.stubEnv("CRON_SECRET", "test-secret");
+    });
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    test("rejects a missing or wrong secret", async () => {
+      await request(app).get("/api/health/keep-alive").expect(401);
+      await request(app)
+        .get("/api/health/keep-alive")
+        .set("Authorization", "Bearer wrong")
+        .expect(401);
+    });
+
+    test("returns ok with the right secret", async () => {
+      const res = await request(app)
+        .get("/api/health/keep-alive")
+        .set("Authorization", "Bearer test-secret")
+        .expect(200);
+      expect(res.body.status).toBe("ok");
+      expect(new Date(res.body.timestamp).toString()).not.toBe("Invalid Date");
+    });
+
+    test("returns 500 when the db query fails", async () => {
+      const log = silence();
+      vi.spyOn(db, "select").mockImplementationOnce(() => {
+        throw new Error("down");
+      });
+
+      await request(app)
+        .get("/api/health/keep-alive")
+        .set("Authorization", "Bearer test-secret")
+        .expect(500);
+      log.mockRestore();
+    });
   });
 });
 
 describe("auth", () => {
+  test("rejects no email/password ", async () => {
+    await request(app).post("/api/auth/login").send({}).expect(401);
+    await request(app).post("/api/auth/register").send({}).expect(401);
+  });
+
   test("rejects weak password on register", async () => {
     await request(app)
       .post("/api/auth/register")
@@ -164,39 +244,139 @@ describe("recipes", () => {
     expect(res.body).toHaveLength(2);
   });
 
-  //   test("POST creates an entry, rejects duplicate recipe", async () => {
-  //     const { agent } = await createUser();
-  //     const body = { userId: id, title: "Test recipe", data: [], contentHash: '123'};
-  //     await agent.post("/api/entries").send(body).expect(200);
-  //     await agent.post("/api/entries").send(body).expect(409);
-  //   });
+  test("POST creates a recipe, returns existing recipe if saving duplicate", async () => {
+    const { agent } = await createUser();
+    const body = {
+      title: "Quick Chicken & Potato Skillet",
+      ingredients: [
+        { name: "Cooked chicken breast", amount: "1 cup shredded" },
+        { name: "Cooked potatoes", amount: "1 cup diced" },
+        { name: "Olive oil", amount: "1 tbsp" },
+        { name: "Salt", amount: "to taste" },
+        { name: "Water", amount: "1 tbsp" }
+      ],
+      steps: [
+        "Heat oil in a pan over medium heat.",
+        "Add potatoes and chicken, stir for 3 minutes.",
+        "Season with salt and add water, cook 1 more minute.",
+        "Serve immediately."
+      ],
+      cookTimeMinutes: 5,
+      servings: 1
+    };
+    await agent.post("/api/recipes").send(body).expect(201);
+    await agent.post("/api/recipes").send(body).expect(200);
+  });
 
-  //   test("DELETE removes an entry", async () => {
-  //     const { agent, id } = await createUser();
-  //     await db
-  //       .insert(entries)
-  //       .values({ userId: id, date: "2026-11-01", weightKg: "82.40" });
+  test("DELETE removes an entry", async () => {
+    const { agent, id } = await createUser();
+    await db.insert(recipes).values({
+      userId: id,
+      title: "Protein-Packed Egg Yogurt Breakfast",
+      data: {
+        steps: [
+          "Peel the boiled eggs and chop them coarsely.",
+          "Place the Greek yogurt in a bowl and stir in the protein powder until smooth.",
+          "Fold the chopped eggs into the yogurt mixture.",
+          "Season with a pinch of salt and serve immediately."
+        ],
+        title: "Protein-Packed Egg Yogurt Breakfast",
+        servings: 1,
+        ingredients: [
+          {
+            name: "Boiled eggs",
+            amount: "2"
+          },
+          {
+            name: "Greek yogurt",
+            amount: "150g"
+          },
+          {
+            name: "Protein powder (vanilla)",
+            amount: "1 scoop"
+          },
+          {
+            name: "Salt",
+            amount: "pinch"
+          }
+        ],
+        cookTimeMinutes: 5
+      },
+      contentHash: "123"
+    });
 
-  //     const list = await agent.get("/api/entries").expect(200);
-  //     const entryId = list.body[0].id;
+    const list = await agent.get("/api/recipes").expect(200);
+    const entryId = list.body[0].id;
 
-  //     const res = await agent
-  //       .delete("/api/entries")
-  //       .send({ id: entryId })
-  //       .expect(200);
-  //     expect(res.body).toEqual(entryId);
-  //     await agent.get("/api/entries").expect(200, []);
-  //   });
+    const res = await agent
+      .delete("/api/recipes")
+      .send({ id: entryId })
+      .expect(200);
+    expect(res.body).toEqual(entryId);
+    await agent.get("/api/recipes").expect(200, []);
+  });
 
-  //   test("user cannot see another user's entries", async () => {
-  //     const a = await createUser();
-  //     const b = await createUser();
-  //     await db
-  //       .insert(entries)
-  //       .values({ userId: a.id, date: "2026-11-01", weightKg: "80.00" });
+  test("user cannot see another user's entries", async () => {
+    const a = await createUser();
+    const b = await createUser();
+    await db.insert(recipes).values({
+      userId: a.id,
+      title: "Protein-Packed Egg Yogurt Breakfast",
+      data: {
+        steps: [
+          "Peel the boiled eggs and chop them coarsely.",
+          "Place the Greek yogurt in a bowl and stir in the protein powder until smooth.",
+          "Fold the chopped eggs into the yogurt mixture.",
+          "Season with a pinch of salt and serve immediately."
+        ],
+        title: "Protein-Packed Egg Yogurt Breakfast",
+        servings: 1,
+        ingredients: [
+          {
+            name: "Boiled eggs",
+            amount: "2"
+          },
+          {
+            name: "Greek yogurt",
+            amount: "150g"
+          },
+          {
+            name: "Protein powder (vanilla)",
+            amount: "1 scoop"
+          },
+          {
+            name: "Salt",
+            amount: "pinch"
+          }
+        ],
+        cookTimeMinutes: 5
+      },
+      contentHash: "123"
+    });
 
-  //     await b.agent.get("/api/entries").expect(200, []);
-  //   });
+    await b.agent.get("/api/recipes").expect(200, []);
+  });
+});
+
+describe("generate route", () => {
+  test("400 on invalid input, 200 on success, 502 on bad model output", async () => {
+    const { agent } = await createUser();
+
+    await agent.post("/api/recipes/generate").send({}).expect(400);
+
+    vi.mocked(generateRecipe).mockResolvedValueOnce(recipe);
+    const ok = await agent
+      .post("/api/recipes/generate")
+      .send({ ingredients: ["egg"] })
+      .expect(200);
+    expect(ok.body.title).toBe(recipe.title);
+
+    vi.mocked(generateRecipe).mockRejectedValueOnce(new GenerationError("bad"));
+    await agent
+      .post("/api/recipes/generate")
+      .send({ ingredients: ["egg"] })
+      .expect(502);
+  });
 });
 
 describe("profile", () => {

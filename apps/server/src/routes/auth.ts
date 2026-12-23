@@ -1,10 +1,10 @@
-import { db } from "../db";
+import { db } from "../db/index.js";
 import { eq } from "drizzle-orm";
-import { getUserId, setUserId } from "../lib/session";
-import { isValidEmail, isValidPassword } from "../utils/validation";
+import { getUserId, setUserId } from "../lib/session.js";
+import { isValidEmail, isValidPassword } from "../utils/validation.js";
 import { Router } from "express";
-import { toPublicUser } from "../utils/public";
-import { users } from "../db/schema";
+import { toPublicUser } from "../utils/public.js";
+import { users } from "../db/schema.js";
 import bcrypt from "bcrypt";
 
 const router = Router();
