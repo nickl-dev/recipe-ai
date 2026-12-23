@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
@@ -42,5 +45,7 @@ jobs:
 
       - name: Display favicon in Job Summary
         run: |
-          echo "### Project Favicon" >> $GITHUB_STEP_SUMMARY
-          echo "<img src='https://github.com/nickl-dev/recipe-ai/blob/main/apps/client/public/favicon.svg' width='64' />" >> $GITHUB_STEP_SUMMARY
+          {
+            echo "### Project Favicon"
+            echo '<img src="https://raw.githubusercontent.com/nickl-dev/recipe-ai/main/apps/client/public/favicon.svg" width="64" />'
+          } >> "$GITHUB_STEP_SUMMARY"
